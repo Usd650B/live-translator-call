@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level 2 talking translator</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2347d8;--red:#ff4b3e;--sun:#ffd23f;--ink:#141a33;--card:#f4f6ff;--line:#d9def5;--soft:#5a628a}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:#fff}
+header{background:var(--blue);color:#fff;padding:28px max(5vw,16px)}
+h1{font:800 clamp(30px,5vw,44px)/1.05 "Baloo 2",Nunito,sans-serif;margin:0 0 6px}
+header p{margin:0;color:#dfe6ff;max-width:70ch}
+main{max-width:1000px;margin:0 auto;padding:24px max(4vw,16px)}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;background:var(--card);border-radius:24px;padding:20px}
+@media(max-width:640px){.stage{grid-template-columns:1fr;justify-items:center;text-align:center}}
+#mic{width:132px;height:132px;border-radius:50%;border:0;background:var(--blue);color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;gap:2px;padding:0;box-shadow:0 8px 0 #1a35a8;transition:transform .1s}
+#mic:active{transform:translateY(3px)}
+#mic svg{width:46px;height:46px}
+#mic.live{background:var(--red);box-shadow:0 8px 0 #c7342a}
+#mic:disabled{opacity:.6;cursor:wait}
+#mic:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+label{font-weight:800;display:block;margin-bottom:6px}
+select{font:800 18px Nunito,sans-serif;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink);min-height:48px;max-width:100%}
+.status{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700}
+.dot{width:14px;height:14px;border-radius:50%;background:#b8bed8;flex:none}
+.dot.on{background:#1fbf6a;box-shadow:0 0 0 5px #1fbf6a33}
+.dot.wait{background:var(--sun)}
+.dot.bad{background:var(--red)}
+.meter{height:12px;border-radius:9px;background:var(--line);margin-top:12px;overflow:hidden;max-width:360px}
+.meter i{display:block;height:100%;width:0;background:var(--blue);transition:width .08s}
+.cap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+@media(max-width:640px){.cap{grid-template-columns:1fr}}
+.panel{border:2px solid var(--line);border-radius:20px;padding:14px 16px}
+.panel h2{font:800 20px "Baloo 2",Nunito,sans-serif;margin:0 0 6px}
+.panel.out{border-color:var(--red)}
+.txt{min-height:150px;max-height:280px;overflow-y:auto;font-size:21px;line-height:1.5;white-space:pre-wrap}
+.txt:empty::before{content:attr(data-empty);color:#9aa1c2;font-size:17px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button.small{min-height:44px;border-radius:14px;border:2px solid var(--blue);background:#fff;color:var(--ink);font:800 16px Nunito,sans-serif;padding:8px 16px;cursor:pointer}
+.err{background:#ffe4e1;color:#8a1c14;border-radius:12px;padding:10px 14px;margin-top:14px;font-weight:700}
+.tips{margin-top:26px;background:var(--sun);border-radius:20px;padding:14px 20px}
+.tips h2{font:800 22px "Baloo 2",Nunito,sans-serif;margin:0 0 4px}
+.tips ul{margin:0;padding-left:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Level 2: the talking translator</h1>
+  <p>Press the microphone and talk in almost any language. The robot listens and says it out loud in the language you pick, while you are still talking.</p>
+</header>
+<main>
+  <div class="stage">
+    <button id="mic" aria-pressed="false">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="4" width="16" height="26" rx="8" fill="currentColor"/><path d="M10 22a14 14 0 0 0 28 0M24 36v8M16 44h16" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <span id="micLabel">Start</span>
+    </button>
+    <div>
+      <label for="lang">Say it in</label>
+      <select id="lang"></select>
+      <div class="status"><span class="dot" id="dot"></span><span id="status">Ready. Press Start and say hello!</span></div>
+      <div class="meter" aria-hidden="true"><i id="level"></i></div>
+    </div>
+  </div>
+  <div class="err" id="err" hidden></div>
+
+  <div class="cap">
+    <div class="panel">
+      <h2>What you said</h2>
+      <div class="txt" id="said" data-empty="Your words appear here." aria-live="polite"></div>
+    </div>
+    <div class="panel out">
+      <h2>What the robot says</h2>
+      <div class="txt" id="heard" data-empty="The translation appears here, and you hear it too." aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="row"><button class="small" id="clear">Clear subtitles</button></div>
+
+  <div class="tips">
+    <h2>Tips</h2>
+    <ul>
+      <li>Wear headphones, so the microphone doesn't hear the robot's voice.</li>
+      <li>Speak in a different language from the one you picked: the robot stays quiet if you already speak that language.</li>
+      <li>You can change "Say it in" while you talk. It switches straight away.</li>
+      <li>It costs money for every minute the microphone is on, so press Stop when you're done.</li>
+    </ul>
+  </div>
+  <audio id="voice" autoplay playsinline></audio>
+</main>
+
+<script>
+{
+// The address where the browser talks to OpenAI directly, using the short-lived pass.
+const CALLS_URL = "https://api.openai.com/v1/realtime/translations/calls";
+
+const $ = id => document.getElementById(id);
+let pc = null, dc = null, mic = null, meterCtx = null, meterRaf = 0, live = false;
+
+function setStatus(text, kind = "") { $("status").textContent = text; $("dot").className = "dot " + kind; }
+function showError(msg) { $("err").textContent = msg || ""; $("err").hidden = !msg; }
+function add(id, text) { const el = $(id); el.textContent += text; el.scrollTop = el.scrollHeight; }
+
+async function loadLanguages() {
+  const langs = await (await fetch("/api/languages")).json();
+  for (const [code, name] of Object.entries(langs)) $("lang").add(new Option(name, code));
+  $("lang").value = "zh";
+}
+
+async function start() {
+  showError("");
+  $("mic").disabled = true;
+  try {
+    setStatus("Asking for the microphone…", "wait");
+    try {
+      mic = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+    } catch (e) {
+      throw new Error(e.name === "NotAllowedError"
+        ? "The browser blocked the microphone. Click the lock icon in the address bar and allow it."
+        : "No microphone found. Plug one in and try again.");
+    }
+    showMeter(mic);
+
+    // 1. Ask OUR server for a short-lived pass (it uses the secret key, we never see it).
+    setStatus("Getting a pass from the key keeper…", "wait");
+    const res = await fetch("/api/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language: $("lang").value }),
+    });
+    const pass = await res.json();
+    if (!res.ok) throw new Error(pass.error || "Could not start a session.");
+
+    // 2. Open a live line to OpenAI: our voice goes out, the robot's voice comes back.
+    setStatus("Connecting to the translator robot…", "wait");
+    pc = new RTCPeerConnection();
+    dc = pc.createDataChannel("oai-events");           // the subtitles travel here
+    dc.onmessage = onEvent;
+    pc.ontrack = ({ streams }) => { $("voice").srcObject = streams[0]; $("voice").play().catch(() => {}); };
+    pc.onconnectionstatechange = () => {
+      if (!pc) return;
+      if (pc.connectionState === "connected") setStatus("Listening… start talking!", "on");
+      if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
+        stop();
+        showError("The connection to OpenAI dropped. Press Start to try again.");
+      }
+    };
+    for (const track of mic.getAudioTracks()) pc.addTrack(track, mic);
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    const answer = await fetch(CALLS_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${pass.client_secret}`, "Content-Type": "application/sdp" },
+      body: offer.sdp,
+    });
+    const answerSdp = await answer.text();
+    if (!answer.ok) throw new Error(`OpenAI refused the call (${answer.status}). ${answerSdp.slice(0, 200)}`);
+    await pc.setRemoteDescription({ type: "answer", sdp: answerSdp });
+
+    live = true;
+    $("mic").classList.add("live");
+    $("mic").setAttribute("aria-pressed", "true");
+    $("micLabel").textContent = "Stop";
+  } catch (err) {
+    stop();
+    showError(err.message === "Failed to fetch" ? "Can't reach the server or OpenAI. Check your internet and that npm start is running." : err.message);
+  } finally {
+    $("mic").disabled = false;
+  }
+}
+
+// Messages from the robot, sent while you talk.
+function onEvent(message) {
+  let e;
+  try { e = JSON.parse(message.data); } catch { return; }
+  if (e.type === "session.input_transcript.delta") add("said", e.delta);       // your words
+  else if (e.type === "session.output_transcript.delta") add("heard", e.delta); // the translation
+  else if (e.type === "error") showError("OpenAI: " + (e.error?.message || "something went wrong"));
+}
+
+function stop() {
+  live = false;
+  try { dc?.send(JSON.stringify({ type: "session.close" })); } catch {}
+  dc?.close(); pc?.close();
+  mic?.getTracks().forEach(t => t.stop());
+  dc = pc = mic = null;
+  $("voice").srcObject = null;
+  cancelAnimationFrame(meterRaf);
+  meterCtx?.close().catch(() => {}); meterCtx = null;
+  $("level").style.width = "0";
+  $("mic").classList.remove("live");
+  $("mic").setAttribute("aria-pressed", "false");
+  $("micLabel").textContent = "Start";
+  setStatus("Stopped. Press Start to talk again.");
+}
+
+// The blue bar that wiggles when the microphone hears you.
+function showMeter(stream) {
+  meterCtx = new AudioContext();
+  const analyser = meterCtx.createAnalyser();
+  analyser.fftSize = 512;
+  meterCtx.createMediaStreamSource(stream).connect(analyser);
+  const data = new Uint8Array(analyser.fftSize);
+  const tick = () => {
+    analyser.getByteTimeDomainData(data);
+    let peak = 0;
+    for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
+    $("level").style.width = Math.min(100, peak * 1.6) + "%";
+    meterRaf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+// Changing the language while talking: tell the robot without hanging up.
+$("lang").addEventListener("change", () => {
+  if (!live || dc?.readyState !== "open") return;
+  dc.send(JSON.stringify({ type: "session.update", session: { audio: { output: { language: $("lang").value } } } }));
+  add("heard", "\n");
+});
+
+$("mic").addEventListener("click", () => (live ? stop() : start()));
+$("clear").addEventListener("click", () => { $("said").textContent = ""; $("heard").textContent = ""; });
+addEventListener("beforeunload", () => live && stop());
+
+loadLanguages().catch(() => showError("Can't reach the server. Is npm start running?"));
+}
+</script>
+</body>
+</html>

@@ -63,4 +63,4 @@ npm run translate -- zh fr "我很喜欢！你呢？"
 
 ## Next: Level 2
 
-Instead of typing, you **talk**, and a voice answers in the other language. That uses OpenAI's **Realtime API** (voice in, voice out).
+Instead of typing, you **talk**, and a voice answers in the other language. That uses OpenAI's **`gpt-realtime-translate`** voice model. See [`../level2-talking-translator`](../level2-talking-translator/).

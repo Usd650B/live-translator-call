@@ -1,0 +1,16 @@
+{
+  "name": "level2-talking-translator",
+  "version": "1.0.0",
+  "description": "Level 2: speak into the mic and hear it in another language, live (OpenAI Realtime Translation)",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs"
+  },
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "openai": "^7.79.0"
+  }
+}

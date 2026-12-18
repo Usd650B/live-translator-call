@@ -213,7 +213,7 @@ footer a{color:#fff}
     <div class="said" id="said"></div>
     <div class="track" aria-hidden="true"><i id="bar"></i></div>
     <div class="pipe" id="pipe"></div>
-    <div class="tip"><b>Shortcut!</b> OpenAI's <b>Realtime API</b> is the ear, the brain and the mouth all inside one robot: voice goes in, translated voice comes out. It is faster and simpler than chaining three separate pieces, so it is the one to start with.</div>
+    <div class="tip"><b>Shortcut!</b> OpenAI's <b>Realtime API</b> has a special translator model, <b>gpt-realtime-translate</b>, that is the ear, the brain and the mouth all inside one robot: voice goes in, translated voice comes out, while the person is still talking. It works out which language you speak by itself, so you only choose the language to hear.</div>
   </div>
 </section>
 
@@ -301,15 +301,19 @@ const r = await openai.responses.create({
 });
 console.log(r.output_text);           <span class="c">// 你好，Wei！你喜欢足球吗？</span></pre>
     </div>
-    <p style="margin-top:22px">For Levels 2 to 4, the robot gets the same kind of "job description", but for a voice model. This is the most important text in the whole app:</p>
+    <p style="margin-top:22px">For Levels 2 to 4, the voice robot needs no job description at all: you only tell it which language to speak. This is the whole setup your server sends to OpenAI:</p>
     <div class="codebox">
       <button data-copy="c2">Copy</button>
-<pre id="c2"><span class="c">// instructions for the Realtime translator robot (one robot per direction)</span>
-You are a live interpreter in a video call.
-You will hear a person speaking French.
-Say the same thing in Mandarin Chinese, as naturally as a human interpreter.
-Never answer questions, never add your own words, never chat.
-Keep names, numbers and jokes. If you did not hear clearly, stay silent.</pre>
+<pre id="c2"><span class="c">// Level 2: ask OpenAI for a short-lived pass to a translation session</span>
+await openai.realtime.translations.clientSecrets.create({
+  session: {
+    model: <span class="s">"gpt-realtime-translate"</span>,
+    audio: {
+      input: { transcription: { model: <span class="s">"gpt-realtime-whisper"</span> } }, <span class="c">// subtitles of what you said</span>
+      output: { language: <span class="s">"zh"</span> },                                  <span class="c">// speak Chinese</span>
+    },
+  },
+});</pre>
     </div>
   </div>
 </section>
@@ -365,7 +369,7 @@ const parts = [
 
 const levels = [
   {t:'Text translator', d:'Type a French sentence, get it back in Chinese. Uses the starter code below. Just one file.', w:'Win: your computer translates a sentence.'},
-  {t:'Talking translator', d:'Speak French into the microphone and hear Chinese come back. Try it first in OpenAI\'s Realtime playground, then in a small web page.', w:'Win: you talk, a voice answers in Chinese.'},
+  {t:'Talking translator', d:'Speak French into the microphone and hear Chinese come back, while you are still talking. Uses OpenAI\'s gpt-realtime-translate model over WebRTC.', w:'Win: you talk, a voice answers in Chinese.'},
   {t:'A normal video call', d:'Make two browsers see and hear each other, with no AI yet. Start from a LiveKit or Daily example app.', w:'Win: you and a friend on a call you built.'},
   {t:'Robot joins the call', d:'Add a translator bot to the room: it listens to Marie and plays Chinese to Wei, and a second bot does Chinese to French. Each person can mute the other\'s original voice.', w:'Win: a real two-language conversation!'},
   {t:'Make it lovely', d:'Subtitles on screen, a language picker (any language, not only French and Chinese), voice choices, a "speak now" light, and a short note telling people their voice is processed by AI.', w:'Win: an app other people want to use.'}
@@ -374,7 +378,7 @@ const levels = [
 const tricky = [
   {t:'A small wait', d:'Translation takes about a second or two. People learn to pause, like with a walkie-talkie.'},
   {t:'Talking at once', d:'If both people talk together, the robot gets confused. A "speaking now" light helps.'},
-  {t:'Names and slang', d:'Robots can mishear names. You can tell the robot the names of everyone in the call.'},
+  {t:'Names and slang', d:'Robots can mishear names, and the translator can\'t be given a list of names yet. Test the names your users will say.'},
   {t:'It costs money', d:'Live audio costs more than text, and you pay per minute of talk. Check OpenAI\'s pricing page and set a spending limit.'},
   {t:'Privacy', d:'Voices go to OpenAI to be translated. Tell people that, and never record calls without asking.'}
 ];
