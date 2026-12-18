@@ -1,0 +1,17 @@
+{
+  "name": "level1-translator",
+  "version": "1.0.0",
+  "description": "Level 1: a French <-> Chinese text translator using OpenAI",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "translate": "node --env-file-if-exists=.env cli.mjs"
+  },
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "openai": "^7.79.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

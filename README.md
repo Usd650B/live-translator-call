@@ -1,1 +1,48 @@
 # live-translator-call
+
+A video call where everyone speaks their own language. Marie in Paris speaks French, Wei in Beijing speaks Chinese, and a translator robot (OpenAI) listens, translates and speaks the words in the other language, about a second later.
+
+```
+Marie speaks French
+   ▼  EAR     writes down her words         (speech-to-text)
+   ▼  BRAIN   turns them into Chinese       (GPT)
+   ▼  MOUTH   says the Chinese out loud     (text-to-speech)
+   ▼  TUNNEL  sends it to Wei's screen      (the video call)
+Wei hears Chinese
+```
+
+The illustrated explainer is in [`docs/explainer.html`](docs/explainer.html). Download it and open it in a browser.
+
+## Built in 5 levels
+
+| Level | What you build | Status |
+|---|---|---|
+| 1 | [Text translator](level1-text-translator/): type French or Chinese, get the other language back | ✅ Done |
+| 2 | Talking translator: speak into the mic, hear the other language (OpenAI Realtime API) | Next |
+| 3 | A normal video call between two browsers (LiveKit, Daily or Agora) | |
+| 4 | The translator robot joins the call | |
+| 5 | Make it lovely: subtitles, language picker, voices | |
+
+## Start with Level 1
+
+```bash
+cd level1-text-translator
+```
+```bash
+npm install
+```
+```bash
+cp .env.example .env
+```
+
+Put your OpenAI API key in `.env`, then run:
+
+```bash
+npm start
+```
+
+Open http://localhost:3000. The [Level 1 README](level1-text-translator/README.md) has the full steps and fixes for common errors.
+
+## Keep your key secret
+
+Your OpenAI key goes only in a `.env` file. `.gitignore` keeps it out of GitHub. Never paste it into code or into a web page.

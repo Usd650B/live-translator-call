@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk-anywhere translator call</title>
+<meta name="claude:search" content="A kid-friendly illustrated explainer of how to build a video call app where a French speaker and a Chinese speaker each talk in their own language and an AI translates live. It shows a girl in Paris and a boy in Beijing on a call with a robot translator between them, an animated pipeline you can play step by step, the parts of the system, and a five-level build plan with starter code. Like a Zoom or Google Meet call with live interpreting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1530);--ink:light-dark(#141a33,#eef1ff);--soft:light-dark(#4a5275,#b7bfe6);
+--blue:#2347d8;--blue2:light-dark(#e8edff,#1b2554);--red:#ff4b3e;--sun:#ffd23f;--card:light-dark(#f4f6ff,#172047);--line:light-dark(#d9def5,#2b3670)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5.4vw,52px)}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
+h3{font-size:22px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+
+/* hero */
+.hero{background:var(--blue);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,40px);align-items:center}
+.hero p{font-size:19px;color:#e3e8ff}
+.yes{display:inline-block;background:var(--sun);color:#141a33;font-weight:800;padding:6px 14px;border-radius:999px;margin-bottom:14px;font-size:16px}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+
+nav.scroll{display:flex;gap:8px;padding:12px max(5vw,16px);background:var(--blue2);border-bottom:1px solid var(--line)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:8px 14px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+nav a:hover{border-color:var(--blue)}
+
+/* pipeline */
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px;align-items:center}
+button{font:800 16px Nunito,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:14px;border:2px solid var(--blue);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);color:#fff}
+button.go{background:var(--red);border-color:var(--red);color:#fff;padding-inline:26px}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.said{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px 18px;font-size:19px;font-weight:700}
+.said small{display:block;font-weight:700;color:var(--soft);font-size:14px}
+.track{height:10px;border-radius:9px;background:var(--line);margin:22px 0 16px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--red);transition:width .6s}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.pipe{grid-template-columns:1fr}}
+.st{background:var(--card);border:3px solid transparent;border-radius:22px;padding:16px;transition:border-color .3s,transform .3s;display:flex;flex-direction:column;gap:6px}
+.st.on{border-color:var(--red);transform:translateY(-4px)}
+.st svg{width:64px;height:64px}
+.st .k{font-size:14px;color:var(--soft);font-weight:700}
+.out{margin-top:auto;background:var(--bg);border-radius:12px;padding:10px 12px;min-height:66px;font-weight:700;font-size:16px;border:1px solid var(--line);color:var(--soft)}
+.st.done .out{color:var(--ink)}
+.tip{margin-top:20px;background:var(--sun);color:#141a33;border-radius:18px;padding:16px 20px;font-weight:700}
+.tip b{font-family:"Baloo 2",sans-serif;font-size:20px}
+
+/* parts */
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:18px}
+.part{border-radius:22px;padding:18px;background:var(--card);display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}
+.part svg{width:56px;height:56px}
+.part p{margin:4px 0 0;font-size:16px}
+.part .real{display:block;margin-top:8px;font-size:14px;color:var(--soft);font-weight:700}
+
+/* map */
+.mapband{background:var(--blue2)}
+.map{background:var(--bg);border-radius:22px;padding:12px;border:1px solid var(--line)}
+.map svg{width:100%;min-width:640px;height:auto;display:block}
+
+/* levels */
+.levels{display:grid;gap:14px;margin-top:18px}
+.lv{display:grid;grid-template-columns:86px minmax(0,1fr);gap:16px;align-items:start;border-top:3px solid var(--line);padding-top:16px}
+.lv .n{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:18px;background:var(--red);color:#fff;border-radius:16px;text-align:center;padding:8px 0;line-height:1.1}
+.lv .n span{display:block;font-size:34px}
+.lv p{font-size:16px}
+.lv .win{font-weight:800;color:var(--blue)}
+:root[data-theme=dark] .lv .win{color:#9fb3ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lv .win{color:#9fb3ff}}
+
+/* code */
+.codebox{position:relative;margin-top:14px}
+.codebox button{position:absolute;top:10px;right:10px;min-height:36px;padding:4px 12px;font-size:14px;background:#2a335e;color:#fff;border-color:#2a335e}
+pre{background:#121836;color:#e8ecff;border-radius:18px;padding:18px;font-size:14px;line-height:1.55;margin:0}
+pre .c{color:#8b97c9}
+pre .s{color:#ffd23f}
+
+/* tricky */
+.tricky{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:18px}
+.tr{border-left:6px solid var(--red);padding:6px 0 6px 14px}
+.tr h3{font-size:20px;margin-bottom:4px}
+.tr p{font-size:16px;margin:0}
+footer{background:var(--blue);color:#e3e8ff;font-size:15px}
+footer a{color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <span class="yes">Short answer: yes, you can build it!</span>
+      <h1>A video call where everyone speaks their own language</h1>
+      <p>Marie in Paris speaks French. Wei in Beijing speaks Chinese. A little robot sits in the middle of the call, listens, translates, and speaks the words out loud in the other language, about a second later.</p>
+      <p>OpenAI gives you the robot's <b>ears, brain and mouth</b>. You add the <b>video call</b> that carries faces and voices across the world.</p>
+    </div>
+    <svg viewBox="0 0 800 440" role="img" aria-label="Marie on a laptop in Paris says Bonjour, a robot with headphones in the middle translates, Wei on a laptop in Beijing hears ni hao">
+      <defs>
+        <linearGradient id="sk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb4ff"/><stop offset="1" stop-color="#dfe8ff"/></linearGradient>
+        <linearGradient id="sk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9f7a"/><stop offset="1" stop-color="#ffe0b8"/></linearGradient>
+        <linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d3ff"/></linearGradient>
+      </defs>
+      <!-- floor shadow -->
+      <ellipse cx="400" cy="410" rx="360" ry="16" fill="#1a35a8"/>
+      <!-- LEFT laptop: Paris -->
+      <g>
+        <rect x="20" y="120" width="250" height="180" rx="16" fill="#141a33"/>
+        <rect x="32" y="132" width="226" height="156" rx="8" fill="url(#sk1)"/>
+        <!-- eiffel tower -->
+        <g fill="#5a6fb8">
+          <path d="M210 270 L222 160 L226 160 L238 270 L230 270 L224 215 L216 270 Z"/>
+          <rect x="214" y="230" width="20" height="5"/>
+          <rect x="219" y="150" width="3" height="12"/>
+        </g>
+        <!-- Marie -->
+        <path d="M70 288 Q70 230 120 228 Q170 230 170 288 Z" fill="#2347d8"/>
+        <circle cx="120" cy="195" r="34" fill="#f2c4a0"/>
+        <path d="M84 196 Q82 150 120 152 Q160 150 156 200 Q150 172 120 170 Q96 172 84 196 Z" fill="#6b3a1e"/>
+        <path d="M84 196 Q80 230 94 238 L96 200 Z" fill="#6b3a1e"/>
+        <path d="M156 196 Q160 230 146 238 L144 200 Z" fill="#6b3a1e"/>
+        <circle cx="108" cy="198" r="4" fill="#141a33"/><circle cx="132" cy="198" r="4" fill="#141a33"/>
+        <ellipse cx="120" cy="214" rx="8" ry="6" fill="#c2413a"/>
+        <!-- base -->
+        <path d="M0 300 L290 300 L270 316 L20 316 Z" fill="#c9d0ee"/>
+        <rect x="0" y="300" width="290" height="5" fill="#ffffff"/>
+        <text x="145" y="340" text-anchor="middle" fill="#fff" font-family="Baloo 2, sans-serif" font-size="22" font-weight="800">Marie · Paris</text>
+        <!-- bubble -->
+        <path d="M40 30 h170 a16 16 0 0 1 16 16 v40 a16 16 0 0 1 -16 16 h-90 l-20 22 l-2 -22 h-58 a16 16 0 0 1 -16 -16 v-40 a16 16 0 0 1 16 -16 z" fill="#fff"/>
+        <text x="125" y="76" text-anchor="middle" fill="#2347d8" font-family="Baloo 2, sans-serif" font-size="30" font-weight="800">Bonjour !</text>
+      </g>
+      <!-- RIGHT laptop: Beijing -->
+      <g>
+        <rect x="530" y="120" width="250" height="180" rx="16" fill="#141a33"/>
+        <rect x="542" y="132" width="226" height="156" rx="8" fill="url(#sk2)"/>
+        <!-- lantern -->
+        <line x1="580" y1="132" x2="580" y2="150" stroke="#7a2a1a" stroke-width="2"/>
+        <ellipse cx="580" cy="168" rx="18" ry="20" fill="#e5322d"/>
+        <path d="M570 150 Q580 168 570 186 M590 150 Q580 168 590 186" stroke="#b81f1b" stroke-width="2" fill="none"/>
+        <rect x="574" y="186" width="12" height="5" fill="#f5b400"/>
+        <!-- pagoda roof hint -->
+        <path d="M700 230 L760 230 L748 220 L712 220 Z M708 262 L752 262 L742 252 L718 252 Z" fill="#b2462c"/>
+        <rect x="718" y="230" width="24" height="22" fill="#d9774f"/><rect x="722" y="262" width="16" height="26" fill="#d9774f"/>
+        <!-- Wei -->
+        <path d="M600 288 Q600 230 650 228 Q700 230 700 288 Z" fill="#e5322d"/>
+        <circle cx="650" cy="195" r="34" fill="#efc69b"/>
+        <path d="M616 190 Q614 156 650 156 Q688 156 684 190 Q676 172 662 176 Q650 166 636 176 Q622 174 616 190 Z" fill="#1d1a24"/>
+        <circle cx="638" cy="198" r="4" fill="#141a33"/><circle cx="662" cy="198" r="4" fill="#141a33"/>
+        <path d="M640 214 Q650 222 660 214" stroke="#141a33" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M510 300 L800 300 L780 316 L530 316 Z" fill="#c9d0ee"/>
+        <rect x="510" y="300" width="290" height="5" fill="#ffffff"/>
+        <text x="655" y="340" text-anchor="middle" fill="#fff" font-family="Baloo 2, sans-serif" font-size="22" font-weight="800">Wei · Beijing</text>
+        <path d="M590 30 h170 a16 16 0 0 1 16 16 v40 a16 16 0 0 1 -16 16 h-58 l-2 22 l-20 -22 h-90 a16 16 0 0 1 -16 -16 v-40 a16 16 0 0 1 16 -16 z" fill="#fff"/>
+        <text x="675" y="78" text-anchor="middle" fill="#e5322d" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="30" font-weight="800">你好！</text>
+      </g>
+      <!-- sound path -->
+      <path d="M232 70 C 300 70, 320 180, 362 210" stroke="#ffd23f" stroke-width="6" fill="none" stroke-dasharray="4 12" stroke-linecap="round"/>
+      <path d="M438 210 C 480 180, 500 70, 580 70" stroke="#ffd23f" stroke-width="6" fill="none" stroke-dasharray="4 12" stroke-linecap="round"/>
+      <path d="M570 58 L590 70 L570 82" stroke="#ffd23f" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- ROBOT -->
+      <g>
+        <ellipse cx="400" cy="400" rx="70" ry="10" fill="#132a8a"/>
+        <rect x="345" y="300" width="110" height="98" rx="26" fill="url(#rb)"/>
+        <rect x="372" y="324" width="56" height="34" rx="10" fill="#2347d8"/>
+        <text x="400" y="348" text-anchor="middle" fill="#ffd23f" font-family="Baloo 2, sans-serif" font-size="18" font-weight="800">FR⇄中</text>
+        <line x1="400" y1="150" x2="400" y2="168" stroke="#fff" stroke-width="5"/>
+        <circle cx="400" cy="146" r="9" fill="#ff4b3e"/>
+        <rect x="340" y="168" width="120" height="118" rx="34" fill="url(#rb)"/>
+        <rect x="354" y="190" width="92" height="58" rx="20" fill="#141a33"/>
+        <circle cx="381" cy="218" r="11" fill="#7ef0ff"/><circle cx="419" cy="218" r="11" fill="#7ef0ff"/>
+        <circle cx="384" cy="214" r="4" fill="#fff"/><circle cx="422" cy="214" r="4" fill="#fff"/>
+        <path d="M384 264 Q400 276 416 264" stroke="#2347d8" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <!-- headphones -->
+        <path d="M330 220 Q330 150 400 150 Q470 150 470 220" stroke="#ff4b3e" stroke-width="10" fill="none"/>
+        <rect x="318" y="200" width="26" height="44" rx="12" fill="#ff4b3e"/>
+        <rect x="456" y="200" width="26" height="44" rx="12" fill="#ff4b3e"/>
+        <text x="400" y="430" text-anchor="middle" fill="#fff" font-family="Baloo 2, sans-serif" font-size="20" font-weight="800">the translator robot (OpenAI)</text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#watch">Watch a sentence travel</a>
+  <a href="#parts">The LEGO pieces</a>
+  <a href="#map">The big map</a>
+  <a href="#levels">Build it in 5 levels</a>
+  <a href="#code">Starter code</a>
+  <a href="#tricky">Tricky bits</a>
+</nav>
+
+<section class="band" id="watch">
+  <div class="wrap">
+    <h2>Watch one sentence travel across the world</h2>
+    <p>Pick who talks, then press Play. The sentence goes through four stations, one after another. All of this happens in about 1 to 2 seconds in a real app.</p>
+    <div class="ctrl">
+      <button id="bFr" aria-pressed="true">Marie talks (French)</button>
+      <button id="bZh" aria-pressed="false">Wei talks (Chinese)</button>
+      <button id="go" class="go">Play ▶</button>
+    </div>
+    <div class="said" id="said"></div>
+    <div class="track" aria-hidden="true"><i id="bar"></i></div>
+    <div class="pipe" id="pipe"></div>
+    <div class="tip"><b>Shortcut!</b> OpenAI's <b>Realtime API</b> is the ear, the brain and the mouth all inside one robot: voice goes in, translated voice comes out. It is faster and simpler than chaining three separate pieces, so it is the one to start with.</div>
+  </div>
+</section>
+
+<section class="band mapband" id="parts">
+  <div class="wrap">
+    <h2>The LEGO pieces you need</h2>
+    <p>An app like this is just five pieces snapped together. OpenAI is only one of them: it does not make the video call itself.</p>
+    <div class="parts" id="parts-list"></div>
+  </div>
+</section>
+
+<section class="band" id="map">
+  <div class="wrap">
+    <h2>The big map: who talks to whom</h2>
+    <p>Marie and Wei join the same "room". The robot joins that room too, like a third friend who never shows its face. It listens to each person and plays back their words in the other language, with subtitles.</p>
+    <div class="map scroll">
+      <svg viewBox="0 0 960 330" role="img" aria-label="Diagram: Marie's app and Wei's app connect to a video room server. A translator bot in the room sends their audio to OpenAI and puts the translated voice and subtitles back into the room. A small key server hands out permission tickets.">
+        <g font-family="Nunito, sans-serif" font-weight="800" font-size="16">
+          <!-- Marie -->
+          <rect x="20" y="40" width="190" height="96" rx="18" fill="#2347d8"/>
+          <text x="115" y="80" text-anchor="middle" fill="#fff" font-size="19">Marie's app</text>
+          <text x="115" y="106" text-anchor="middle" fill="#cdd7ff" font-weight="700" font-size="14">browser or phone</text>
+          <!-- Wei -->
+          <rect x="20" y="194" width="190" height="96" rx="18" fill="#e5322d"/>
+          <text x="115" y="234" text-anchor="middle" fill="#fff" font-size="19">Wei's app</text>
+          <text x="115" y="260" text-anchor="middle" fill="#ffd9d6" font-weight="700" font-size="14">browser or phone</text>
+          <!-- room -->
+          <rect x="330" y="70" width="230" height="190" rx="24" fill="#ffd23f"/>
+          <text x="445" y="118" text-anchor="middle" fill="#141a33" font-size="20">Video room</text>
+          <text x="445" y="142" text-anchor="middle" fill="#141a33" font-weight="700" font-size="14">LiveKit, Daily or Agora</text>
+          <rect x="356" y="168" width="178" height="68" rx="16" fill="#fff"/>
+          <text x="445" y="198" text-anchor="middle" fill="#141a33" font-size="16">Translator bot</text>
+          <text x="445" y="220" text-anchor="middle" fill="#4a5275" font-weight="700" font-size="13">your small program</text>
+          <!-- openai -->
+          <rect x="690" y="150" width="250" height="110" rx="18" fill="#141a33"/>
+          <text x="815" y="192" text-anchor="middle" fill="#fff" font-size="19">OpenAI Realtime</text>
+          <text x="815" y="216" text-anchor="middle" fill="#b7bfe6" font-weight="700" font-size="14">hears, translates, speaks</text>
+          <text x="815" y="238" text-anchor="middle" fill="#b7bfe6" font-weight="700" font-size="14">+ writes subtitles</text>
+          <!-- key server -->
+          <rect x="690" y="30" width="250" height="80" rx="18" fill="none" stroke="#2347d8" stroke-width="3" stroke-dasharray="6 6"/>
+          <text x="815" y="64" text-anchor="middle" fill="currentColor" font-size="17">Key keeper (your server)</text>
+          <text x="815" y="88" text-anchor="middle" fill="currentColor" font-weight="700" font-size="13" opacity=".75">hides the secret API key</text>
+        </g>
+        <g stroke-width="4" fill="none" stroke-linecap="round">
+          <path d="M210 88 L330 120" stroke="#2347d8"/>
+          <path d="M210 242 L330 210" stroke="#e5322d"/>
+          <path d="M534 194 L690 194" stroke="#141a33"/>
+          <path d="M690 222 L534 222" stroke="#ff4b3e" stroke-dasharray="8 7"/>
+          <path d="M210 60 C 420 0, 560 40, 690 64" stroke="#2347d8" stroke-dasharray="3 7"/>
+        </g>
+        <g font-family="Nunito, sans-serif" font-weight="700" font-size="13" fill="currentColor">
+          <text x="236" y="92">face + voice</text>
+          <text x="236" y="250">face + voice</text>
+          <text x="560" y="186">original voice →</text>
+          <text x="560" y="244">← translated voice</text>
+          <text x="420" y="26">"can I join?" → room ticket</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="levels">
+  <div class="wrap">
+    <h2>Build it in 5 levels, like a game</h2>
+    <p>Do not build everything at once. Beat one level, then go to the next. Each level is a small win you can show to a friend.</p>
+    <div class="levels" id="lv"></div>
+  </div>
+</section>
+
+<section class="band mapband" id="code">
+  <div class="wrap">
+    <h2>Starter code for Level 1</h2>
+    <p>This tiny Node.js program asks OpenAI to translate one sentence. Put your key in an environment variable called <code>OPENAI_API_KEY</code>, never inside the code. Model names change often, so pick a current one from the OpenAI docs.</p>
+    <div class="codebox">
+      <button data-copy="c1">Copy</button>
+<pre id="c1"><span class="c">// npm install openai     then:  node translate.mjs</span>
+import OpenAI from "openai";
+const openai = new OpenAI();          <span class="c">// reads OPENAI_API_KEY for you</span>
+
+const r = await openai.responses.create({
+  model: <span class="s">"gpt-5-mini"</span>,                <span class="c">// any current text model</span>
+  instructions: <span class="s">"Translate the user's French into simple, friendly Chinese. Reply with the translation only."</span>,
+  input: <span class="s">"Bonjour Wei ! Tu aimes le football ?"</span>,
+});
+console.log(r.output_text);           <span class="c">// 你好，Wei！你喜欢足球吗？</span></pre>
+    </div>
+    <p style="margin-top:22px">For Levels 2 to 4, the robot gets the same kind of "job description", but for a voice model. This is the most important text in the whole app:</p>
+    <div class="codebox">
+      <button data-copy="c2">Copy</button>
+<pre id="c2"><span class="c">// instructions for the Realtime translator robot (one robot per direction)</span>
+You are a live interpreter in a video call.
+You will hear a person speaking French.
+Say the same thing in Mandarin Chinese, as naturally as a human interpreter.
+Never answer questions, never add your own words, never chat.
+Keep names, numbers and jokes. If you did not hear clearly, stay silent.</pre>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tricky">
+  <div class="wrap">
+    <h2>The tricky bits every builder meets</h2>
+    <p>These are normal problems, not signs you did it wrong.</p>
+    <div class="tricky" id="tk"></div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Where to look next: the OpenAI Realtime API guide at <a href="https://platform.openai.com/docs/guides/realtime">platform.openai.com/docs/guides/realtime</a>, and the LiveKit Agents docs at <a href="https://docs.livekit.io/agents/">docs.livekit.io/agents</a>, which has ready examples of an AI bot joining a call.</p>
+    <p style="margin:0">Sentences and names on this page are made-up examples.</p>
+  </div>
+</footer>
+
+<script>
+{
+const ic = {
+  ear:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#2347d8"/><path d="M24 40 Q18 30 22 22 Q28 12 38 16 Q46 20 44 30 Q42 36 36 38 Q32 40 32 46 Q32 52 26 50" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M30 28 Q32 22 37 25" stroke="#ffd23f" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
+  brain:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#ff4b3e"/><path d="M22 44 Q12 40 16 30 Q14 20 24 18 Q28 12 34 16 Q42 12 46 20 Q54 24 50 32 Q54 42 44 44 Q38 50 32 44 Q26 50 22 44 Z" fill="#fff"/><path d="M32 18 V44 M24 28 Q28 30 26 36 M40 26 Q36 30 40 36" stroke="#ff4b3e" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+  mouth:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#ffd23f"/><path d="M16 26 Q32 20 48 26 Q46 46 32 46 Q18 46 16 26 Z" fill="#141a33"/><path d="M20 28 Q32 25 44 28 V31 Q32 28 20 31 Z" fill="#fff"/><path d="M24 40 Q32 34 40 40 Q32 44 24 40 Z" fill="#ff4b3e"/></svg>',
+  tunnel:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#141a33"/><path d="M10 40 Q32 8 54 40" stroke="#7ef0ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="3 7"/><circle cx="12" cy="42" r="6" fill="#2347d8"/><circle cx="52" cy="42" r="6" fill="#ff4b3e"/></svg>',
+  cam:'<svg viewBox="0 0 64 64"><rect x="4" y="16" width="40" height="32" rx="8" fill="#2347d8"/><path d="M44 28 L60 18 V46 L44 36 Z" fill="#2347d8"/><circle cx="24" cy="32" r="8" fill="#ffd23f"/></svg>',
+  room:'<svg viewBox="0 0 64 64"><rect x="4" y="8" width="56" height="48" rx="12" fill="#ffd23f"/><rect x="10" y="16" width="20" height="16" rx="4" fill="#2347d8"/><rect x="34" y="16" width="20" height="16" rx="4" fill="#ff4b3e"/><rect x="22" y="36" width="20" height="14" rx="4" fill="#fff"/></svg>',
+  robot:'<svg viewBox="0 0 64 64"><rect x="10" y="16" width="44" height="38" rx="14" fill="#141a33"/><circle cx="24" cy="34" r="6" fill="#7ef0ff"/><circle cx="40" cy="34" r="6" fill="#7ef0ff"/><line x1="32" y1="4" x2="32" y2="16" stroke="#ff4b3e" stroke-width="4"/><circle cx="32" cy="5" r="4" fill="#ff4b3e"/></svg>',
+  subs:'<svg viewBox="0 0 64 64"><rect x="4" y="10" width="56" height="44" rx="10" fill="#2347d8"/><rect x="12" y="34" width="40" height="6" rx="3" fill="#fff"/><rect x="18" y="44" width="28" height="6" rx="3" fill="#ffd23f"/></svg>',
+  key:'<svg viewBox="0 0 64 64"><circle cx="20" cy="32" r="14" fill="none" stroke="#ff4b3e" stroke-width="7"/><path d="M34 32 H60 M50 32 V42 M58 32 V40" stroke="#ff4b3e" stroke-width="7" stroke-linecap="round"/></svg>'
+};
+
+const talk = {
+  fr:{who:'Marie says, in French', said:'Bonjour Wei ! Tu aimes le football ?', trans:'你好，Wei！你喜欢足球吗？', lang:'zh-CN', to:'Wei in Beijing', mean:'(Hello Wei! Do you like football?)'},
+  zh:{who:'Wei says, in Chinese', said:'我很喜欢！你呢？', trans:"J'adore ! Et toi ?", lang:'fr-FR', to:'Marie in Paris', mean:'(I love it! And you?)'}
+};
+
+const stations = [
+  {ic:'ear', t:'1. The ear', d:'Listens to the voice and writes down every word, like a super-fast note taker.', k:'Speech-to-text', out:x=>'Wrote down: "'+x.said+'"'},
+  {ic:'brain', t:'2. The brain', d:'Changes the words into the other language. It keeps the meaning, not word by word.', k:'Language model (GPT)', out:x=>x.trans+' '+x.mean},
+  {ic:'mouth', t:'3. The mouth', d:'Reads the new words out loud in a friendly voice.', k:'Text-to-speech', out:x=>'Speaking: "'+x.trans+'"'},
+  {ic:'tunnel', t:'4. The tunnel', d:'Carries the voice and subtitles across the internet to the other screen.', k:'Video room (WebRTC)', out:x=>'Arrived! '+x.to+' hears it and sees subtitles. ✓'}
+];
+
+const parts = [
+  {ic:'cam', t:'Camera and microphone', d:'The app\'s eyes and ears on each person\'s phone or computer.', r:'The browser gives you these for free.'},
+  {ic:'room', t:'The video room', d:'A magic tunnel that sends faces and voices between friends, fast.', r:'Real names: WebRTC, made easy by LiveKit, Daily or Agora.'},
+  {ic:'robot', t:'The translator robot', d:'Hears one language and speaks another. This is the OpenAI part.', r:'Real name: OpenAI Realtime API (speech in, speech out).'},
+  {ic:'subs', t:'Subtitles', d:'Words on screen, so you can read what was said, in both languages.', r:'The Realtime API also sends the text, not just the sound.'},
+  {ic:'key', t:'The key keeper', d:'Your OpenAI key is like your house key. It stays on your own small server, never inside the app people download.', r:'Your server hands out short-lived "tickets" instead.'}
+];
+
+const levels = [
+  {t:'Text translator', d:'Type a French sentence, get it back in Chinese. Uses the starter code below. Just one file.', w:'Win: your computer translates a sentence.'},
+  {t:'Talking translator', d:'Speak French into the microphone and hear Chinese come back. Try it first in OpenAI\'s Realtime playground, then in a small web page.', w:'Win: you talk, a voice answers in Chinese.'},
+  {t:'A normal video call', d:'Make two browsers see and hear each other, with no AI yet. Start from a LiveKit or Daily example app.', w:'Win: you and a friend on a call you built.'},
+  {t:'Robot joins the call', d:'Add a translator bot to the room: it listens to Marie and plays Chinese to Wei, and a second bot does Chinese to French. Each person can mute the other\'s original voice.', w:'Win: a real two-language conversation!'},
+  {t:'Make it lovely', d:'Subtitles on screen, a language picker (any language, not only French and Chinese), voice choices, a "speak now" light, and a short note telling people their voice is processed by AI.', w:'Win: an app other people want to use.'}
+];
+
+const tricky = [
+  {t:'A small wait', d:'Translation takes about a second or two. People learn to pause, like with a walkie-talkie.'},
+  {t:'Talking at once', d:'If both people talk together, the robot gets confused. A "speaking now" light helps.'},
+  {t:'Names and slang', d:'Robots can mishear names. You can tell the robot the names of everyone in the call.'},
+  {t:'It costs money', d:'Live audio costs more than text, and you pay per minute of talk. Check OpenAI\'s pricing page and set a spending limit.'},
+  {t:'Privacy', d:'Voices go to OpenAI to be translated. Tell people that, and never record calls without asking.'}
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.getElementById('parts-list').innerHTML = parts.map(p =>
+  '<div class="part">'+ic[p.ic]+'<div><h3>'+esc(p.t)+'</h3><p>'+esc(p.d)+'</p><span class="real">'+esc(p.r)+'</span></div></div>').join('');
+
+document.getElementById('lv').innerHTML = levels.map((l,i) =>
+  '<div class="lv"><div class="n">Level<span>'+(i+1)+'</span></div><div><h3>'+esc(l.t)+'</h3><p>'+esc(l.d)+'</p><p class="win">'+esc(l.w)+'</p></div></div>').join('');
+
+document.getElementById('tk').innerHTML = tricky.map(t =>
+  '<div class="tr"><h3>'+esc(t.t)+'</h3><p>'+esc(t.d)+'</p></div>').join('');
+
+const pipe = document.getElementById('pipe'), said = document.getElementById('said'), bar = document.getElementById('bar');
+let dir = 'fr', timers = [];
+
+function draw(){
+  const x = talk[dir];
+  said.innerHTML = '<small>'+esc(x.who)+'</small>'+esc(x.said);
+  pipe.innerHTML = stations.map((s,i) =>
+    '<div class="st" id="st'+i+'">'+ic[s.ic]+'<h3>'+esc(s.t)+'</h3><p style="margin:0;font-size:16px">'+esc(s.d)+'</p><span class="k">'+esc(s.k)+'</span><div class="out" id="o'+i+'">waiting…</div></div>').join('');
+  bar.style.width = '0';
+}
+
+function play(){
+  timers.forEach(clearTimeout); timers = [];
+  draw();
+  const x = talk[dir];
+  const fast = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  stations.forEach((s,i) => {
+    timers.push(setTimeout(() => {
+      document.querySelectorAll('.st').forEach(e => e.classList.remove('on'));
+      const el = document.getElementById('st'+i);
+      el.classList.add('on','done');
+      document.getElementById('o'+i).textContent = s.out(x);
+      bar.style.width = ((i+1)/stations.length*100)+'%';
+      if (i === stations.length-1) setTimeout(() => el.classList.remove('on'), fast ? 0 : 900);
+    }, fast ? 0 : 300 + i*1100));
+  });
+  try {
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(x.trans);
+      u.lang = x.lang;
+      timers.push(setTimeout(() => { try { speechSynthesis.speak(u); } catch(e){} }, fast ? 0 : 2500));
+    }
+  } catch(e){}
+}
+
+const bFr = document.getElementById('bFr'), bZh = document.getElementById('bZh');
+function pick(d){ dir = d; bFr.setAttribute('aria-pressed', d==='fr'); bZh.setAttribute('aria-pressed', d==='zh'); timers.forEach(clearTimeout); draw(); }
+bFr.addEventListener('click', () => pick('fr'));
+bZh.addEventListener('click', () => pick('zh'));
+document.getElementById('go').addEventListener('click', play);
+
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText); b.textContent = 'Copied'; }
+  catch(e){ b.textContent = 'Select and copy'; }
+  setTimeout(() => b.textContent = 'Copy', 1600);
+}));
+
+draw();
+}
+</script>
+</body>
+</html>

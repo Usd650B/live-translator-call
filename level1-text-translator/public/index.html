@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level 1 translator</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2347d8;--red:#ff4b3e;--sun:#ffd23f;--ink:#141a33;--card:#f4f6ff;--line:#d9def5}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:#fff}
+header{background:var(--blue);color:#fff;padding:28px max(5vw,16px)}
+h1{font:800 clamp(30px,5vw,44px)/1.05 "Baloo 2",Nunito,sans-serif;margin:0 0 6px}
+header p{margin:0;color:#dfe6ff}
+main{max-width:1000px;margin:0 auto;padding:24px max(4vw,16px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:700px){.row{grid-template-columns:1fr}#swap{justify-self:center;transform:rotate(90deg)}}
+.box{background:var(--card);border-radius:20px;padding:14px}
+select,textarea,button{font:inherit}
+select{font-weight:800;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink);min-height:44px}
+textarea,.out{width:100%;min-height:170px;margin-top:10px;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:20px;background:#fff;color:var(--ink);resize:vertical}
+.out{white-space:pre-wrap}
+.out.wait{color:#7a83a8}
+button{min-height:44px;border-radius:14px;border:2px solid var(--blue);background:#fff;color:var(--ink);font-weight:800;padding:8px 16px;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#swap{margin-top:60px;border-radius:50%;width:52px;height:52px;padding:0;font-size:22px}
+#go{background:var(--red);border-color:var(--red);color:#fff;font-size:19px;padding:12px 30px;margin-top:16px}
+#go:disabled{opacity:.6;cursor:wait}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.hint{color:#5a628a;font-size:15px;margin-left:10px}
+.err{background:#ffe4e1;color:#8a1c14;border-radius:12px;padding:10px 14px;margin-top:14px;font-weight:700}
+h2{font:800 24px "Baloo 2",Nunito,sans-serif;margin:32px 0 8px}
+ul{list-style:none;padding:0;margin:0}
+li{border-top:2px solid var(--line);padding:10px 0}
+li small{color:#5a628a;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>Level 1: the text translator</h1>
+  <p>Type in French or Chinese, press Translate, and the robot's brain (OpenAI) answers in the other language.</p>
+</header>
+<main>
+  <div class="row">
+    <div class="box">
+      <select id="from" aria-label="Translate from"></select>
+      <textarea id="text" aria-label="Text to translate">Bonjour Wei ! Tu aimes le football ?</textarea>
+    </div>
+    <button id="swap" title="Swap languages" aria-label="Swap languages">⇄</button>
+    <div class="box">
+      <select id="to" aria-label="Translate to"></select>
+      <div class="out wait" id="out" aria-live="polite">The translation will appear here.</div>
+      <div class="tools">
+        <button id="hear">Hear it</button>
+        <button id="copy">Copy</button>
+      </div>
+    </div>
+  </div>
+  <button id="go">Translate</button><span class="hint">or press Ctrl + Enter</span>
+  <div class="err" id="err" hidden></div>
+
+  <h2>What you translated</h2>
+  <ul id="history"><li><small>Nothing yet.</small></li></ul>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const voices = { fr: "fr-FR", zh: "zh-CN" };
+const history = [];
+
+async function loadLanguages() {
+  const langs = await (await fetch("/api/languages")).json();
+  const opts = Object.entries(langs).map(([code, name]) => new Option(name.replace(/ \(.*\)/, ""), code));
+  opts.forEach(o => $("from").add(o.cloneNode(true)));
+  opts.forEach(o => $("to").add(o));
+  $("from").value = "fr";
+  $("to").value = "zh";
+}
+
+function showError(msg) { $("err").textContent = msg; $("err").hidden = !msg; }
+
+async function go() {
+  const text = $("text").value.trim();
+  if (!text) return showError("Type something to translate first.");
+  showError("");
+  $("go").disabled = true;
+  $("go").textContent = "Thinking…";
+  $("out").className = "out wait";
+  $("out").textContent = "The robot is thinking…";
+  try {
+    const res = await fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, from: $("from").value, to: $("to").value }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Something went wrong.");
+    $("out").className = "out";
+    $("out").textContent = data.translation;
+    history.unshift({ text, translation: data.translation, from: $("from").value, to: $("to").value });
+    drawHistory();
+  } catch (err) {
+    $("out").textContent = "";
+    showError(err.message === "Failed to fetch" ? "Can't reach the server. Is it still running?" : err.message);
+  } finally {
+    $("go").disabled = false;
+    $("go").textContent = "Translate";
+  }
+}
+
+function drawHistory() {
+  const ul = $("history");
+  ul.replaceChildren(...history.slice(0, 10).map(h => {
+    const li = document.createElement("li");
+    const s = document.createElement("small");
+    s.textContent = h.from.toUpperCase() + " → " + h.to.toUpperCase();
+    li.append(s, document.createElement("br"), h.text, document.createElement("br"), "→ " + h.translation);
+    return li;
+  }));
+}
+
+$("swap").addEventListener("click", () => {
+  const f = $("from").value;
+  $("from").value = $("to").value;
+  $("to").value = f;
+  if (!$("out").classList.contains("wait") && $("out").textContent) {
+    $("text").value = $("out").textContent;
+    $("out").className = "out wait";
+    $("out").textContent = "The translation will appear here.";
+  }
+});
+$("go").addEventListener("click", go);
+$("text").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) go(); });
+$("hear").addEventListener("click", () => {
+  const t = $("out").classList.contains("wait") ? "" : $("out").textContent;
+  if (!t || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = voices[$("to").value] || "";
+  speechSynthesis.speak(u);
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("out").textContent); $("copy").textContent = "Copied!"; }
+  catch { $("copy").textContent = "Can't copy"; }
+  setTimeout(() => $("copy").textContent = "Copy", 1500);
+});
+
+loadLanguages().catch(() => showError("Can't reach the server. Is it running?"));
+}
+</script>
+</body>
+</html>
