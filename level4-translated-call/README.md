@@ -79,4 +79,4 @@ Your friend needs an `https://` link to use their camera. Use a tunnel for testi
 
 ## Next: Level 5
 
-Make it lovely: change languages without leaving, a subtitles history you can scroll and save, voice and caption sizes, a clear "speak now" light, and a short notice telling people their voice is translated by AI.
+[Level 5](../level5-polished-call/README.md) makes it lovely: change language without leaving, a conversation history you can copy or download, caption sizes, talking lights with a "pause a moment" hint, an AI notice before joining, and a translator that reconnects by itself.

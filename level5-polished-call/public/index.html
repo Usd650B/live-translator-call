@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translated call</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2347d8;--red:#ff4b3e;--sun:#ffd23f;--green:#1fbf6a;--ink:#141a33;--card:#f4f6ff;--line:#d9def5;--soft:#5a628a;--night:#0f1530;--panel:#1b2554;--btn:#2a335e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;font:17px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:#fff}
+h1{font:800 clamp(30px,5vw,44px)/1.05 "Baloo 2",Nunito,sans-serif;margin:0 0 6px}
+button,input,select{font:inherit}
+button{min-height:44px;border-radius:14px;border:2px solid var(--blue);background:#fff;color:var(--ink);font-weight:800;padding:8px 16px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-size:19px;padding:12px 28px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select{font-size:18px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:48px;color:var(--ink);background:#fff}
+label{font-weight:800;display:block;margin:14px 0 6px}
+.err{background:#ffe4e1;color:#8a1c14;border-radius:12px;padding:10px 14px;margin-top:14px;font-weight:700}
+
+/* ---------- lobby ---------- */
+#lobby header{background:var(--blue);color:#fff;padding:28px max(5vw,16px)}
+#lobby header p{margin:0;color:#dfe6ff;max-width:70ch}
+#lobby main{max-width:560px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.code{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.consent{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;margin-top:18px;background:var(--card);border-radius:14px;padding:12px 14px;font-weight:700;font-size:16px}
+.consent input{width:24px;height:24px;min-height:0;margin:2px 0 0;accent-color:var(--blue)}
+.go{margin-top:20px}
+.note{color:var(--soft);font-size:15px;margin-top:18px}
+
+/* ---------- call ---------- */
+#call{height:100%;display:flex;flex-direction:column;background:var(--night);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(2vw,12px)}
+.top b{font-family:"Baloo 2",sans-serif;font-size:22px}
+.status{display:flex;align-items:center;gap:8px;font-weight:700;flex:1 1 220px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--sun);flex:none}
+.dot.on{background:var(--green)}
+.dot.bad{background:var(--red)}
+.top label{margin:0;display:flex;align-items:center;gap:8px;font-size:15px}
+.top select{width:auto;min-height:40px;padding:4px 8px;font-size:16px;border:0;background:var(--btn);color:#fff}
+#call .err{margin:0 max(2vw,12px) 8px}
+
+.room{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:0 max(2vw,12px)}
+.room.nopanel{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.room{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,38%)}.room.nopanel{grid-template-rows:minmax(0,1fr)}}
+
+.stage{position:relative;min-height:0;border-radius:22px;overflow:hidden;background:var(--panel);outline:4px solid transparent;outline-offset:-4px;transition:outline-color .2s}
+.stage.talking{outline-color:var(--green)}
+#remote{width:100%;height:100%;object-fit:cover;display:block;background:var(--panel)}
+.wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;padding:20px}
+.wait .face{width:110px;height:110px;border-radius:50%;background:var(--blue);margin:0 auto;display:grid;place-items:center;font:800 46px "Baloo 2",sans-serif}
+.wait p{margin:0;font-size:18px;max-width:40ch}
+.tag{position:absolute;left:12px;bottom:12px;background:#000b;padding:4px 12px;border-radius:999px;font-weight:800;font-size:15px;display:flex;gap:8px;align-items:center;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag .off{color:var(--sun)}
+.tag .bot{color:var(--green)}
+.hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--sun);color:var(--ink);font-weight:800;padding:6px 14px;border-radius:999px;font-size:15px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.me{position:absolute;right:12px;bottom:12px;width:clamp(110px,24%,240px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:3px solid #fff;background:#000;box-shadow:0 6px 20px #0006;transition:border-color .2s}
+.me.talking{border-color:var(--green)}
+#local{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.me .tag{left:6px;bottom:6px;font-size:13px;padding:2px 8px;max-width:calc(100% - 12px);display:block}
+@media(max-width:600px){.me{top:12px;bottom:auto}.hint{top:auto;bottom:56px}}
+
+.subs{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;width:min(92%,820px);text-align:center;pointer-events:none;display:grid;gap:4px;justify-items:center}
+.subs span{background:#000c;border-radius:10px;padding:4px 12px;max-width:100%}
+.subs span:empty{display:none}
+#subSaid{color:#cfd6ff;font-size:var(--said)}
+#subHeard{font-weight:800;line-height:1.3;font-size:var(--heard)}
+.stage{--said:15px;--heard:clamp(19px,2.6vw,26px)}
+.stage.cap-s{--said:13px;--heard:18px}
+.stage.cap-l{--said:19px;--heard:clamp(26px,3.6vw,38px)}
+@media(max-width:600px){.hint:not([hidden])~.subs{bottom:96px}}
+
+/* transcript */
+.panel{background:var(--panel);border-radius:22px;display:flex;flex-direction:column;min-height:0}
+.panel header{display:flex;align-items:center;gap:8px;padding:12px 14px 8px;flex-wrap:wrap}
+.panel h2{font:800 20px "Baloo 2",sans-serif;margin:0;flex:1}
+.panel header button{min-height:36px;padding:2px 12px;font-size:14px;background:var(--btn);border-color:var(--btn);color:#fff}
+#lines{list-style:none;margin:0;padding:4px 14px 14px;overflow-y:auto;flex:1;min-height:0}
+#lines li{padding:8px 0;border-top:1px solid #ffffff1f}
+#lines li:first-child{border-top:0}
+#lines .who{font-size:13px;font-weight:800;color:#aab4e8}
+#lines .who b{color:#fff}
+#lines .said{font-size:15px;color:#cfd6ff}
+#lines .heard{font-size:17px;font-weight:700}
+#lines li.you .heard{font-weight:400;font-size:15px;color:#cfd6ff}
+#lines li.live{opacity:.7}
+#lines .empty{color:#aab4e8;font-size:15px;border:0}
+
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
+.bar button{background:var(--btn);border-color:var(--btn);color:#fff}
+.bar button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.bar #tr[aria-pressed=true],.bar #panelBtn[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.bar #leave{background:var(--red);border-color:var(--red)}
+.bar label{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;background:var(--btn);border-radius:14px;padding:4px 14px;min-height:44px}
+.bar input[type=range]{width:100px;min-height:0;padding:0;border:0;background:none;accent-color:var(--sun)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="lobby">
+  <header>
+    <h1>Talk to anyone, in your own language</h1>
+    <p>Two people, two languages, one room code. Everyone speaks their own language and hears the other person in theirs, with subtitles.</p>
+  </header>
+  <main>
+    <form id="joinForm">
+      <label for="name">Your name</label>
+      <input id="name" maxlength="30" autocomplete="nickname" placeholder="Marie" required>
+      <label for="lang">I speak, and want to hear</label>
+      <select id="lang"></select>
+      <label for="room">Room code</label>
+      <div class="code">
+        <input id="room" maxlength="32" autocapitalize="characters" required>
+        <button type="button" id="newCode">New code</button>
+      </div>
+      <label class="consent" for="consent">
+        <input type="checkbox" id="consent" required>
+        <span>I understand that what I say is sent to OpenAI to be translated by AI, and that translations can have mistakes.</span>
+      </label>
+      <button class="main go" id="join" type="submit">Join the call</button>
+    </form>
+    <div class="err" id="lobbyErr" hidden></div>
+    <p class="note">Your friend types the same room code, or opens the invite link you can copy once you're in. Only 2 people fit in a room. Use headphones, so the translated voice doesn't go back into your microphone.</p>
+  </main>
+</section>
+
+<section id="call" hidden>
+  <div class="top">
+    <b id="roomName"></b>
+    <div class="status"><span class="dot" id="dot"></span><span id="status"></span></div>
+    <label>I hear <select id="callLang" aria-label="The language I speak and hear"></select></label>
+    <button id="invite" type="button">Copy invite link</button>
+  </div>
+  <div class="err" id="callErr" hidden></div>
+  <div class="room" id="roomBox">
+    <div class="stage" id="stage">
+      <video id="remote" autoplay playsinline></video>
+      <div class="wait" id="wait">
+        <div class="face" id="face">?</div>
+        <p id="waitText">Waiting for your friend…</p>
+      </div>
+      <div class="hint" id="hint" hidden></div>
+      <div class="subs" aria-live="polite"><span id="subSaid"></span><span id="subHeard"></span></div>
+      <span class="tag" id="remoteTag" hidden></span>
+      <div class="me" id="meBox">
+        <video id="local" autoplay playsinline muted></video>
+        <span class="tag" id="localTag">You</span>
+      </div>
+    </div>
+    <section class="panel" id="panel" aria-label="Conversation">
+      <header>
+        <h2>Conversation</h2>
+        <button id="copyT" type="button">Copy</button>
+        <button id="saveT" type="button">Download</button>
+      </header>
+      <ul id="lines"></ul>
+    </section>
+  </div>
+  <div class="bar">
+    <button id="mic" type="button" aria-pressed="false">Mute</button>
+    <button id="cam" type="button" aria-pressed="false">Camera off</button>
+    <button id="tr" type="button" aria-pressed="false" disabled>Translator</button>
+    <label title="How loud your friend's real voice is while the translation speaks">Real voice <input id="mix" type="range" min="0" max="100" value="15"></label>
+    <button id="capBtn" type="button">Captions: Medium</button>
+    <button id="panelBtn" type="button" aria-pressed="true">Conversation</button>
+    <button id="leave" type="button">Leave</button>
+  </div>
+</section>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

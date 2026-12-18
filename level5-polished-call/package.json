@@ -1,0 +1,17 @@
+{
+  "name": "level5-polished-call",
+  "version": "1.0.0",
+  "description": "Level 5: the polished translated video call",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs"
+  },
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "openai": "^7.79.0",
+    "ws": "^8.23.4"
+  }
+}

@@ -21,7 +21,7 @@ The illustrated explainer is in [`docs/explainer.html`](docs/explainer.html). Do
 | 2 | [Talking translator](level2-talking-translator/): speak into the mic, hear it in another language, live (`gpt-realtime-translate`) | ✅ Done |
 | 3 | [Video call](level3-video-call/): two people, one room code, video straight between browsers (no AI, no account) | ✅ Done |
 | 4 | [Translated video call](level4-translated-call/): each person hears the other in their own language, with subtitles | ✅ Done |
-| 5 | Make it lovely: change language mid-call, subtitles history, bigger captions, AI notice | Next |
+| 5 | [Polished call](level5-polished-call/): change language mid-call, conversation history, caption sizes, talking lights, AI notice, self-repair | ✅ Done |
 
 ## Start with Level 1
 
@@ -47,7 +47,9 @@ Level 2 works the same way: `cd level2-talking-translator`, then `npm install`, 
 
 Level 3 needs no OpenAI key: `cd level3-video-call`, then `npm install` and `npm start`. See the [Level 3 README](level3-video-call/README.md).
 
-**Level 4 is the full app:** `cd level4-translated-call`, then `npm install`, make the `.env` file with your OpenAI key, and `npm start`. See the [Level 4 README](level4-translated-call/README.md).
+Level 4 is the first full app: `cd level4-translated-call`, then `npm install`, make the `.env` file with your OpenAI key, and `npm start`. See the [Level 4 README](level4-translated-call/README.md).
+
+**Level 5 is the one to use for real calls:** `cd level5-polished-call`, then the same steps. See the [Level 5 README](level5-polished-call/README.md).
 
 ## Keep your key secret
 
