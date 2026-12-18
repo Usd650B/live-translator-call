@@ -75,4 +75,6 @@ If you both see "Couldn't connect", your networks are blocking direct connection
 
 ## Next: Level 4
 
+See [`../level4-translated-call`](../level4-translated-call/).
+
 The robot joins! Each person's browser takes their friend's voice from this call, sends it to the Level 2 translator, and plays the translation with subtitles. Marie hears Wei in French, and Wei hears Marie in Chinese.

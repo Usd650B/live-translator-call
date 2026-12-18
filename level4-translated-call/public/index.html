@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level 4 translated call</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2347d8;--red:#ff4b3e;--sun:#ffd23f;--ink:#141a33;--card:#f4f6ff;--line:#d9def5;--soft:#5a628a;--night:#0f1530}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;font:17px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:#fff}
+h1{font:800 clamp(30px,5vw,44px)/1.05 "Baloo 2",Nunito,sans-serif;margin:0 0 6px}
+button,input,select{font:inherit}
+button{min-height:44px;border-radius:14px;border:2px solid var(--blue);background:#fff;color:var(--ink);font-weight:800;padding:8px 16px;cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-size:19px;padding:12px 28px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select{font-size:18px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:48px;color:var(--ink);background:#fff}
+label{font-weight:800;display:block;margin:14px 0 6px}
+.err{background:#ffe4e1;color:#8a1c14;border-radius:12px;padding:10px 14px;margin-top:14px;font-weight:700}
+
+/* lobby */
+#lobby header{background:var(--blue);color:#fff;padding:28px max(5vw,16px)}
+#lobby header p{margin:0;color:#dfe6ff;max-width:70ch}
+#lobby main{max-width:560px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.code{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.go{margin-top:20px}
+.note{color:var(--soft);font-size:15px;margin-top:18px}
+
+/* call */
+#call{height:100%;display:flex;flex-direction:column;background:var(--night);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px max(3vw,12px)}
+.top b{font-family:"Baloo 2",sans-serif;font-size:22px}
+.status{display:flex;align-items:center;gap:8px;font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--sun);flex:none}
+.dot.on{background:#1fbf6a}
+.dot.bad{background:var(--red)}
+.stage{position:relative;flex:1;min-height:0;margin:0 max(3vw,12px);border-radius:22px;overflow:hidden;background:#1b2554}
+#remote{width:100%;height:100%;object-fit:cover;display:block;background:#1b2554}
+.wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;padding:20px}
+.wait .face{width:110px;height:110px;border-radius:50%;background:var(--blue);margin:0 auto;display:grid;place-items:center;font:800 46px "Baloo 2",sans-serif}
+.wait p{margin:0;font-size:18px;max-width:40ch}
+.tag{position:absolute;left:12px;bottom:12px;background:#000a;padding:4px 12px;border-radius:999px;font-weight:800;font-size:15px}
+.tag .off{color:var(--sun);margin-left:6px}
+.me{position:absolute;right:12px;bottom:12px;width:clamp(110px,24%,240px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:3px solid #fff;background:#000;box-shadow:0 6px 20px #0006}
+#local{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.me .tag{left:6px;bottom:6px;font-size:13px;padding:2px 8px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.me{top:12px;bottom:auto}}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px}
+.bar button{background:#2a335e;border-color:#2a335e;color:#fff;min-width:110px}
+.bar button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.bar #leave{background:var(--red);border-color:var(--red)}
+#call .err{margin:0 max(3vw,12px) 10px}
+.subs{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;width:min(92%,760px);text-align:center;pointer-events:none;display:grid;gap:4px;justify-items:center}
+.subs span{background:#000c;border-radius:10px;padding:4px 12px;max-width:100%}
+#subSaid{font-size:15px;color:#cfd6ff}
+#subHeard{font-size:clamp(19px,2.6vw,26px);font-weight:800;line-height:1.3}
+.subs span:empty{display:none}
+.bar label{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;background:#2a335e;border-radius:14px;padding:4px 14px;min-height:44px}
+.bar input[type=range]{width:110px;min-height:0;padding:0;border:0;background:none;accent-color:var(--sun)}
+.bar #tr[aria-pressed=true]{background:#1fbf6a;border-color:#1fbf6a;color:#fff}
+</style>
+</head>
+<body>
+
+<section id="lobby">
+  <header>
+    <h1>Level 4: the translated call</h1>
+    <p>Two people, two languages, one room code. Everyone speaks their own language and hears the other person in theirs, with subtitles.</p>
+  </header>
+  <main>
+    <form id="joinForm">
+      <label for="name">Your name</label>
+      <input id="name" maxlength="30" autocomplete="nickname" placeholder="Marie" required>
+      <label for="lang">I speak, and want to hear</label>
+      <select id="lang"></select>
+      <label for="room">Room code</label>
+      <div class="code">
+        <input id="room" maxlength="32" autocapitalize="characters" required>
+        <button type="button" id="newCode">New code</button>
+      </div>
+      <button class="main go" id="join" type="submit">Join the call</button>
+    </form>
+    <div class="err" id="lobbyErr" hidden></div>
+    <p class="note">Your friend types the same room code, or opens the invite link you can copy once you're in. Only 2 people fit in a room. Use headphones, so the robot's voice doesn't go back into your microphone.</p>
+  </main>
+</section>
+
+<section id="call" hidden>
+  <div class="top">
+    <b id="roomName"></b>
+    <div class="status"><span class="dot" id="dot"></span><span id="status"></span></div>
+    <button id="invite" type="button">Copy invite link</button>
+  </div>
+  <div class="err" id="callErr" hidden></div>
+  <div class="stage">
+    <video id="remote" autoplay playsinline></video>
+    <div class="wait" id="wait">
+      <div class="face" id="face">?</div>
+      <p id="waitText">Waiting for your friend…</p>
+    </div>
+    <div class="subs" aria-live="polite"><span id="subSaid"></span><span id="subHeard"></span></div>
+    <span class="tag" id="remoteTag" hidden></span>
+    <div class="me">
+      <video id="local" autoplay playsinline muted></video>
+      <span class="tag" id="localTag">You</span>
+    </div>
+  </div>
+  <div class="bar">
+    <button id="mic" type="button" aria-pressed="false">Mute</button>
+    <button id="cam" type="button" aria-pressed="false">Camera off</button>
+    <button id="tr" type="button" aria-pressed="false" disabled>Translator</button>
+    <label title="How loud your friend's real voice is while the translation speaks">Real voice <input id="mix" type="range" min="0" max="100" value="15"></label>
+    <button id="leave" type="button">Leave</button>
+  </div>
+</section>
+
+<script type="module">
+import { startTranslator } from "/translator.js";
+{
+const $ = id => document.getElementById(id);
+const WORDS = ["PANDA", "TIGER", "MANGO", "ROCKET", "COMET", "LOTUS", "MAPLE", "OTTER", "PIXEL", "BAGUETTE", "DRAGON", "KOALA"];
+const newCode = () => WORDS[Math.floor(Math.random() * WORDS.length)] + "-" + (100 + Math.floor(Math.random() * 900));
+
+let ws = null, pc = null, local = null, iceServers = [], pending = [], peerName = "", inCall = false;
+// Level 4: languages and the translator robot
+let languages = {}, myLang = "en", peerLang = "", translator = null, starting = false, wantTranslator = true, talking = false;
+const langName = code => (languages[code] || code).replace(/ \(.*\)/, "");
+
+// ---------- lobby ----------
+const params = new URLSearchParams(location.search);
+$("room").value = (params.get("room") || newCode()).toUpperCase();
+try { $("name").value = localStorage.getItem("name") || ""; } catch {}
+fetch("/api/config").then(r => r.json()).then(cfg => {
+  languages = cfg.languages;
+  for (const [code, label] of Object.entries(languages)) $("lang").add(new Option(label, code));
+  let saved = null;
+  try { saved = localStorage.getItem("lang"); } catch {}
+  $("lang").value = languages[saved] ? saved : "fr";
+}).catch(() => lobbyError("Can't reach the server. Is npm start running?"));
+$("newCode").addEventListener("click", () => ($("room").value = newCode()));
+$("joinForm").addEventListener("submit", e => { e.preventDefault(); join(); });
+
+function lobbyError(msg) { $("lobbyErr").textContent = msg || ""; $("lobbyErr").hidden = !msg; }
+function callError(msg) { $("callErr").textContent = msg || ""; $("callErr").hidden = !msg; }
+function setStatus(text, kind = "") { $("status").textContent = text; $("dot").className = "dot " + kind; }
+
+async function join() {
+  lobbyError("");
+  const name = $("name").value.trim(), room = $("room").value.trim().toUpperCase();
+  myLang = $("lang").value;
+  try { localStorage.setItem("name", name); localStorage.setItem("lang", myLang); } catch {}
+  $("join").disabled = true;
+  try {
+    // 1. Turn on the camera and microphone.
+    local = await getCameraAndMic();
+    $("local").srcObject = local;
+    iceServers = (await (await fetch("/api/config")).json()).iceServers;
+
+    // 2. Call the phone exchange (our server) and ask to join the room.
+    ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+    ws.onopen = () => ws.send(JSON.stringify({ type: "join", room, name, language: myLang }));
+    // Handle the notes one at a time, in order, so connection steps never overlap.
+    let queue = Promise.resolve();
+    ws.onmessage = e => (queue = queue.then(() => onMessage(JSON.parse(e.data), name, room)).catch(err => {
+      console.error(err);
+      callError("Something went wrong while connecting. Press Leave and join again.");
+    }));
+    ws.onclose = () => { if (inCall) { setStatus("Lost the connection to the server", "bad"); callError("The server went away. Press Leave and join again."); } };
+    ws.onerror = () => { if (!inCall) { stopEverything(); lobbyError("Can't reach the server. Is npm start running?"); } };
+  } catch (err) {
+    stopEverything();
+    lobbyError(err.message);
+  } finally {
+    $("join").disabled = false;
+  }
+}
+
+async function getCameraAndMic() {
+  const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  try {
+    return await navigator.mediaDevices.getUserMedia({ audio, video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+  } catch (e) {
+    if (!navigator.mediaDevices) throw new Error("The camera only works on http://localhost or an https:// address.");
+    if (e.name === "NotAllowedError") throw new Error("The browser blocked the camera or microphone. Click the lock icon next to the address and allow them.");
+    try {
+      return await navigator.mediaDevices.getUserMedia({ audio }); // no camera? join with sound only
+    } catch {
+      throw new Error("No camera or microphone found.");
+    }
+  }
+}
+
+// ---------- notes from the phone exchange ----------
+async function onMessage(msg, name, room) {
+  if (msg.type === "full") { stopEverything(); return lobbyError(`Room ${room} already has 2 people. Try another code.`); }
+  if (msg.type === "error") { stopEverything(); return lobbyError(msg.message); }
+
+  if (msg.type === "joined") {
+    inCall = true;
+    $("lobby").hidden = true; $("call").hidden = false;
+    $("roomName").textContent = "Room " + msg.room;
+    $("localTag").textContent = `${name} (you) · ${langName(myLang)}`;
+    history.replaceState(null, "", "?room=" + encodeURIComponent(msg.room));
+    if (msg.peer) { showPeer(msg.peer); setStatus(`Connecting to ${msg.peer.name}…`); }
+    else waiting();
+    return;
+  }
+
+  if (msg.type === "peer-joined") {
+    // My friend arrived. I was here first, so I start the call.
+    showPeer(msg.peer);
+    setStatus(`Connecting to ${msg.peer.name}…`);
+    makeConnection();
+    await pc.setLocalDescription(await pc.createOffer());
+    signal({ description: pc.localDescription });
+    return;
+  }
+
+  if (msg.type === "signal") {
+    const { description, candidate } = msg.data;
+    if (description) {
+      if (!pc) makeConnection();
+      await pc.setRemoteDescription(description);
+      if (description.type === "offer") {
+        await pc.setLocalDescription(await pc.createAnswer());
+        signal({ description: pc.localDescription });
+      }
+      for (const c of pending.splice(0)) await pc.addIceCandidate(c).catch(() => {});
+    } else if (candidate) {
+      if (pc?.remoteDescription) await pc.addIceCandidate(candidate).catch(() => {});
+      else pending.push(candidate);
+    }
+    return;
+  }
+
+  if (msg.type === "state") { showPeerState(msg.data); return; }
+
+  if (msg.type === "peer-left") {
+    closeConnection();
+    waiting(`${peerName || "Your friend"} left. Waiting for someone to join…`);
+  }
+}
+
+const signal = data => ws?.readyState === 1 && ws.send(JSON.stringify({ type: "signal", data }));
+const sendState = () => ws?.readyState === 1 && ws.send(JSON.stringify({ type: "state", data: { mic: micOn(), cam: camOn() } }));
+
+// ---------- the direct line between the two computers ----------
+function makeConnection() {
+  closeConnection();
+  pc = new RTCPeerConnection({ iceServers });
+  pending = [];
+  for (const track of local.getTracks()) pc.addTrack(track, local);
+  pc.onicecandidate = e => e.candidate && signal({ candidate: e.candidate });
+  pc.ontrack = ({ streams }) => {
+    $("remote").srcObject = streams[0];
+    $("wait").hidden = true;
+    maybeStartTranslator();
+  };
+  pc.onconnectionstatechange = () => {
+    if (!pc) return;
+    const s = pc.connectionState;
+    if (s === "connected") { setStatus(callStatus(), "on"); callError(""); sendState(); }
+    if (s === "disconnected") setStatus("Connection wobbly… hold on", "");
+    if (s === "failed") {
+      setStatus("Couldn't connect", "bad");
+      callError("Your computers couldn't reach each other. On very strict networks you need a TURN relay server: see the README.");
+    }
+  };
+}
+
+function closeConnection() {
+  stopTranslator();
+  pc?.close(); pc = null; pending = [];
+  $("remote").srcObject = null;
+}
+
+function showPeer({ name, language }) {
+  peerName = name;
+  peerLang = language;
+  updateTranslatorButton();
+  $("face").textContent = name.slice(0, 1).toUpperCase();
+  $("waitText").textContent = `${name} is joining…`;
+  $("remoteTag").hidden = false;
+  showPeerState({ mic: true, cam: true });
+}
+function showPeerState({ mic, cam }) {
+  const tag = $("remoteTag");
+  tag.textContent = peerName;
+  if (!mic) { const s = document.createElement("span"); s.className = "off"; s.textContent = "mic off"; tag.append(s); }
+  $("wait").hidden = cam && !!$("remote").srcObject;
+  if (!cam) $("waitText").textContent = `${peerName} turned the camera off`;
+}
+function waiting(text = "Waiting for your friend. Copy the invite link and send it to them!") {
+  peerName = ""; peerLang = "";
+  updateTranslatorButton();
+  $("wait").hidden = false;
+  $("face").textContent = "?";
+  $("waitText").textContent = text;
+  $("remoteTag").hidden = true;
+  setStatus("Waiting for your friend");
+}
+
+// ---------- the translator robot ----------
+// My browser translates my FRIEND's voice into MY language. My friend's browser does
+// the same the other way round. So each person pays for, and hears, their own translator.
+const sameLanguage = () => peerLang && peerLang === myLang;
+
+function callStatus() {
+  if (sameLanguage()) return `Connected to ${peerName} · you both speak ${langName(myLang)}`;
+  return `Connected to ${peerName} · ${langName(peerLang)} → ${langName(myLang)}`;
+}
+
+async function maybeStartTranslator() {
+  const track = $("remote").srcObject?.getAudioTracks()[0];
+  if (!wantTranslator || translator || starting || !track || !peerLang || sameLanguage()) return;
+  starting = true;
+  updateTranslatorButton();
+  try {
+    const t = await startTranslator({
+      track,
+      language: myLang,
+      onSaid: text => subtitle("subSaid", text),
+      onHeard: text => subtitle("subHeard", text),
+      onTalking: on => { talking = on; applyVolumes(); },
+      onProblem: msg => { translator = null; callError(msg + " Press Translator to turn it back on."); updateTranslatorButton(); applyVolumes(); },
+    });
+    // Did the friend leave, or did I switch it off, while it was starting?
+    if (!wantTranslator || $("remote").srcObject?.getAudioTracks()[0] !== track) t.stop();
+    else translator = t;
+  } catch (err) {
+    callError(err.message + " The call still works, just without translation.");
+  } finally {
+    starting = false;
+    updateTranslatorButton();
+    applyVolumes();
+  }
+}
+
+function stopTranslator() {
+  translator?.stop();
+  translator = null;
+  talking = false;
+  $("subSaid").textContent = $("subHeard").textContent = "";
+  updateTranslatorButton();
+  applyVolumes();
+}
+
+function updateTranslatorButton() {
+  const b = $("tr");
+  b.disabled = !peerLang || sameLanguage() || starting;
+  b.setAttribute("aria-pressed", String(!!translator));
+  b.textContent = sameLanguage() ? "No translator needed"
+    : starting ? "Translator starting…"
+    : translator ? `Translator on (${langName(myLang)})`
+    : "Translator off";
+}
+
+// While the robot speaks, my friend's real voice goes quiet (but not silent).
+function applyVolumes() {
+  $("remote").volume = translator && talking ? Number($("mix").value) / 100 : 1;
+}
+
+// Subtitles: keep the last bit of text, and clear it after a few quiet seconds.
+const clearTimers = {};
+function subtitle(id, text) {
+  const el = $(id);
+  let s = el.textContent + text;
+  if (s.length > 110) s = s.slice(-110).replace(/^\S*\s/, "");
+  el.textContent = s;
+  clearTimeout(clearTimers[id]);
+  clearTimers[id] = setTimeout(() => (el.textContent = ""), 6000);
+}
+
+$("tr").addEventListener("click", () => {
+  callError("");
+  wantTranslator = !translator;
+  if (wantTranslator) maybeStartTranslator();
+  else stopTranslator();
+});
+$("mix").addEventListener("input", applyVolumes);
+
+// ---------- buttons ----------
+const micOn = () => local?.getAudioTracks().some(t => t.enabled) ?? false;
+const camOn = () => local?.getVideoTracks().some(t => t.enabled) ?? false;
+
+$("mic").addEventListener("click", () => {
+  const on = !micOn();
+  local.getAudioTracks().forEach(t => (t.enabled = on));
+  $("mic").textContent = on ? "Mute" : "Unmute";
+  $("mic").setAttribute("aria-pressed", String(!on));
+  sendState();
+});
+$("cam").addEventListener("click", () => {
+  if (!local.getVideoTracks().length) return callError("You joined without a camera.");
+  const on = !camOn();
+  local.getVideoTracks().forEach(t => (t.enabled = on));
+  $("cam").textContent = on ? "Camera off" : "Camera on";
+  $("cam").setAttribute("aria-pressed", String(!on));
+  sendState();
+});
+$("invite").addEventListener("click", async () => {
+  const link = location.origin + location.pathname + "?room=" + encodeURIComponent($("roomName").textContent.replace("Room ", ""));
+  try { await navigator.clipboard.writeText(link); $("invite").textContent = "Copied!"; }
+  catch { prompt("Copy this link and send it to your friend:", link); }
+  setTimeout(() => ($("invite").textContent = "Copy invite link"), 1500);
+});
+$("leave").addEventListener("click", () => {
+  if (ws?.readyState === 1) ws.send(JSON.stringify({ type: "leave" }));
+  stopEverything();
+  $("call").hidden = true; $("lobby").hidden = false;
+});
+
+function stopEverything() {
+  inCall = false;
+  closeConnection();
+  ws?.close(); ws = null;
+  local?.getTracks().forEach(t => t.stop()); local = null;
+  $("local").srcObject = null;
+  callError("");
+  $("mic").textContent = "Mute"; $("mic").setAttribute("aria-pressed", "false");
+  $("cam").textContent = "Camera off"; $("cam").setAttribute("aria-pressed", "false");
+  wantTranslator = true;
+}
+}
+</script>
+</body>
+</html>

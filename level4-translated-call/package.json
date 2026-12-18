@@ -1,0 +1,17 @@
+{
+  "name": "level4-translated-call",
+  "version": "1.0.0",
+  "description": "Level 4: a video call where each person hears the other in their own language (OpenAI gpt-realtime-translate)",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs"
+  },
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "openai": "^7.79.0",
+    "ws": "^8.23.4"
+  }
+}
