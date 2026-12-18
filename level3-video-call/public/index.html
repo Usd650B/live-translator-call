@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level 3 video call</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2347d8;--red:#ff4b3e;--sun:#ffd23f;--ink:#141a33;--card:#f4f6ff;--line:#d9def5;--soft:#5a628a;--night:#0f1530}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;font:17px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:#fff}
+h1{font:800 clamp(30px,5vw,44px)/1.05 "Baloo 2",Nunito,sans-serif;margin:0 0 6px}
+button,input{font:inherit}
+button{min-height:44px;border-radius:14px;border:2px solid var(--blue);background:#fff;color:var(--ink);font-weight:800;padding:8px 16px;cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-size:19px;padding:12px 28px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input{font-size:18px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:48px;color:var(--ink);background:#fff}
+label{font-weight:800;display:block;margin:14px 0 6px}
+.err{background:#ffe4e1;color:#8a1c14;border-radius:12px;padding:10px 14px;margin-top:14px;font-weight:700}
+
+/* lobby */
+#lobby header{background:var(--blue);color:#fff;padding:28px max(5vw,16px)}
+#lobby header p{margin:0;color:#dfe6ff;max-width:70ch}
+#lobby main{max-width:560px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.code{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.go{margin-top:20px}
+.note{color:var(--soft);font-size:15px;margin-top:18px}
+
+/* call */
+#call{height:100%;display:flex;flex-direction:column;background:var(--night);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px max(3vw,12px)}
+.top b{font-family:"Baloo 2",sans-serif;font-size:22px}
+.status{display:flex;align-items:center;gap:8px;font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--sun);flex:none}
+.dot.on{background:#1fbf6a}
+.dot.bad{background:var(--red)}
+.stage{position:relative;flex:1;min-height:0;margin:0 max(3vw,12px);border-radius:22px;overflow:hidden;background:#1b2554}
+#remote{width:100%;height:100%;object-fit:cover;display:block;background:#1b2554}
+.wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;padding:20px}
+.wait .face{width:110px;height:110px;border-radius:50%;background:var(--blue);margin:0 auto;display:grid;place-items:center;font:800 46px "Baloo 2",sans-serif}
+.wait p{margin:0;font-size:18px;max-width:40ch}
+.tag{position:absolute;left:12px;bottom:12px;background:#000a;padding:4px 12px;border-radius:999px;font-weight:800;font-size:15px}
+.tag .off{color:var(--sun);margin-left:6px}
+.me{position:absolute;right:12px;bottom:12px;width:clamp(110px,24%,240px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:3px solid #fff;background:#000;box-shadow:0 6px 20px #0006}
+#local{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.me .tag{left:6px;bottom:6px;font-size:13px;padding:2px 8px}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px}
+.bar button{background:#2a335e;border-color:#2a335e;color:#fff;min-width:110px}
+.bar button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.bar #leave{background:var(--red);border-color:var(--red)}
+#call .err{margin:0 max(3vw,12px) 10px}
+</style>
+</head>
+<body>
+
+<section id="lobby">
+  <header>
+    <h1>Level 3: the video call</h1>
+    <p>Two people, one room code. You see and hear each other, straight from computer to computer. (No translating yet: that's Level 4!)</p>
+  </header>
+  <main>
+    <form id="joinForm">
+      <label for="name">Your name</label>
+      <input id="name" maxlength="30" autocomplete="nickname" placeholder="Marie" required>
+      <label for="room">Room code</label>
+      <div class="code">
+        <input id="room" maxlength="32" autocapitalize="characters" required>
+        <button type="button" id="newCode">New code</button>
+      </div>
+      <button class="main go" id="join" type="submit">Join the call</button>
+    </form>
+    <div class="err" id="lobbyErr" hidden></div>
+    <p class="note">Your friend types the same room code, or opens the invite link you can copy once you're in. Only 2 people fit in a room.</p>
+  </main>
+</section>
+
+<section id="call" hidden>
+  <div class="top">
+    <b id="roomName"></b>
+    <div class="status"><span class="dot" id="dot"></span><span id="status"></span></div>
+    <button id="invite" type="button">Copy invite link</button>
+  </div>
+  <div class="err" id="callErr" hidden></div>
+  <div class="stage">
+    <video id="remote" autoplay playsinline></video>
+    <div class="wait" id="wait">
+      <div class="face" id="face">?</div>
+      <p id="waitText">Waiting for your friend…</p>
+    </div>
+    <span class="tag" id="remoteTag" hidden></span>
+    <div class="me">
+      <video id="local" autoplay playsinline muted></video>
+      <span class="tag" id="localTag">You</span>
+    </div>
+  </div>
+  <div class="bar">
+    <button id="mic" type="button" aria-pressed="false">Mute</button>
+    <button id="cam" type="button" aria-pressed="false">Camera off</button>
+    <button id="leave" type="button">Leave</button>
+  </div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const WORDS = ["PANDA", "TIGER", "MANGO", "ROCKET", "COMET", "LOTUS", "MAPLE", "OTTER", "PIXEL", "BAGUETTE", "DRAGON", "KOALA"];
+const newCode = () => WORDS[Math.floor(Math.random() * WORDS.length)] + "-" + (100 + Math.floor(Math.random() * 900));
+
+let ws = null, pc = null, local = null, iceServers = [], pending = [], peerName = "", inCall = false;
+
+// ---------- lobby ----------
+const params = new URLSearchParams(location.search);
+$("room").value = (params.get("room") || newCode()).toUpperCase();
+try { $("name").value = localStorage.getItem("name") || ""; } catch {}
+$("newCode").addEventListener("click", () => ($("room").value = newCode()));
+$("joinForm").addEventListener("submit", e => { e.preventDefault(); join(); });
+
+function lobbyError(msg) { $("lobbyErr").textContent = msg || ""; $("lobbyErr").hidden = !msg; }
+function callError(msg) { $("callErr").textContent = msg || ""; $("callErr").hidden = !msg; }
+function setStatus(text, kind = "") { $("status").textContent = text; $("dot").className = "dot " + kind; }
+
+async function join() {
+  lobbyError("");
+  const name = $("name").value.trim(), room = $("room").value.trim().toUpperCase();
+  try { localStorage.setItem("name", name); } catch {}
+  $("join").disabled = true;
+  try {
+    // 1. Turn on the camera and microphone.
+    local = await getCameraAndMic();
+    $("local").srcObject = local;
+    iceServers = (await (await fetch("/api/config")).json()).iceServers;
+
+    // 2. Call the phone exchange (our server) and ask to join the room.
+    ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+    ws.onopen = () => ws.send(JSON.stringify({ type: "join", room, name }));
+    // Handle the notes one at a time, in order, so connection steps never overlap.
+    let queue = Promise.resolve();
+    ws.onmessage = e => (queue = queue.then(() => onMessage(JSON.parse(e.data), name, room)).catch(err => {
+      console.error(err);
+      callError("Something went wrong while connecting. Press Leave and join again.");
+    }));
+    ws.onclose = () => { if (inCall) { setStatus("Lost the connection to the server", "bad"); callError("The server went away. Press Leave and join again."); } };
+    ws.onerror = () => { if (!inCall) { stopEverything(); lobbyError("Can't reach the server. Is npm start running?"); } };
+  } catch (err) {
+    stopEverything();
+    lobbyError(err.message);
+  } finally {
+    $("join").disabled = false;
+  }
+}
+
+async function getCameraAndMic() {
+  const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  try {
+    return await navigator.mediaDevices.getUserMedia({ audio, video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+  } catch (e) {
+    if (!navigator.mediaDevices) throw new Error("The camera only works on http://localhost or an https:// address.");
+    if (e.name === "NotAllowedError") throw new Error("The browser blocked the camera or microphone. Click the lock icon next to the address and allow them.");
+    try {
+      return await navigator.mediaDevices.getUserMedia({ audio }); // no camera? join with sound only
+    } catch {
+      throw new Error("No camera or microphone found.");
+    }
+  }
+}
+
+// ---------- notes from the phone exchange ----------
+async function onMessage(msg, name, room) {
+  if (msg.type === "full") { stopEverything(); return lobbyError(`Room ${room} already has 2 people. Try another code.`); }
+  if (msg.type === "error") { stopEverything(); return lobbyError(msg.message); }
+
+  if (msg.type === "joined") {
+    inCall = true;
+    $("lobby").hidden = true; $("call").hidden = false;
+    $("roomName").textContent = "Room " + msg.room;
+    $("localTag").textContent = name + " (you)";
+    history.replaceState(null, "", "?room=" + encodeURIComponent(msg.room));
+    if (msg.peer) { showPeer(msg.peer.name); setStatus(`Connecting to ${msg.peer.name}…`); }
+    else waiting();
+    return;
+  }
+
+  if (msg.type === "peer-joined") {
+    // My friend arrived. I was here first, so I start the call.
+    showPeer(msg.peer.name);
+    setStatus(`Connecting to ${msg.peer.name}…`);
+    makeConnection();
+    await pc.setLocalDescription(await pc.createOffer());
+    signal({ description: pc.localDescription });
+    return;
+  }
+
+  if (msg.type === "signal") {
+    const { description, candidate } = msg.data;
+    if (description) {
+      if (!pc) makeConnection();
+      await pc.setRemoteDescription(description);
+      if (description.type === "offer") {
+        await pc.setLocalDescription(await pc.createAnswer());
+        signal({ description: pc.localDescription });
+      }
+      for (const c of pending.splice(0)) await pc.addIceCandidate(c).catch(() => {});
+    } else if (candidate) {
+      if (pc?.remoteDescription) await pc.addIceCandidate(candidate).catch(() => {});
+      else pending.push(candidate);
+    }
+    return;
+  }
+
+  if (msg.type === "state") { showPeerState(msg.data); return; }
+
+  if (msg.type === "peer-left") {
+    closeConnection();
+    waiting(`${peerName || "Your friend"} left. Waiting for someone to join…`);
+  }
+}
+
+const signal = data => ws?.readyState === 1 && ws.send(JSON.stringify({ type: "signal", data }));
+const sendState = () => ws?.readyState === 1 && ws.send(JSON.stringify({ type: "state", data: { mic: micOn(), cam: camOn() } }));
+
+// ---------- the direct line between the two computers ----------
+function makeConnection() {
+  closeConnection();
+  pc = new RTCPeerConnection({ iceServers });
+  pending = [];
+  for (const track of local.getTracks()) pc.addTrack(track, local);
+  pc.onicecandidate = e => e.candidate && signal({ candidate: e.candidate });
+  pc.ontrack = ({ streams }) => {
+    $("remote").srcObject = streams[0];
+    $("wait").hidden = true;
+  };
+  pc.onconnectionstatechange = () => {
+    if (!pc) return;
+    const s = pc.connectionState;
+    if (s === "connected") { setStatus(`Connected to ${peerName}`, "on"); callError(""); sendState(); }
+    if (s === "disconnected") setStatus("Connection wobbly… hold on", "");
+    if (s === "failed") {
+      setStatus("Couldn't connect", "bad");
+      callError("Your computers couldn't reach each other. On very strict networks you need a TURN relay server: see the README.");
+    }
+  };
+}
+
+function closeConnection() {
+  pc?.close(); pc = null; pending = [];
+  $("remote").srcObject = null;
+}
+
+function showPeer(name) {
+  peerName = name;
+  $("face").textContent = name.slice(0, 1).toUpperCase();
+  $("waitText").textContent = `${name} is joining…`;
+  $("remoteTag").hidden = false;
+  showPeerState({ mic: true, cam: true });
+}
+function showPeerState({ mic, cam }) {
+  const tag = $("remoteTag");
+  tag.textContent = peerName;
+  if (!mic) { const s = document.createElement("span"); s.className = "off"; s.textContent = "mic off"; tag.append(s); }
+  $("wait").hidden = cam && !!$("remote").srcObject;
+  if (!cam) $("waitText").textContent = `${peerName} turned the camera off`;
+}
+function waiting(text = "Waiting for your friend. Copy the invite link and send it to them!") {
+  peerName = "";
+  $("wait").hidden = false;
+  $("face").textContent = "?";
+  $("waitText").textContent = text;
+  $("remoteTag").hidden = true;
+  setStatus("Waiting for your friend");
+}
+
+// ---------- buttons ----------
+const micOn = () => local?.getAudioTracks().some(t => t.enabled) ?? false;
+const camOn = () => local?.getVideoTracks().some(t => t.enabled) ?? false;
+
+$("mic").addEventListener("click", () => {
+  const on = !micOn();
+  local.getAudioTracks().forEach(t => (t.enabled = on));
+  $("mic").textContent = on ? "Mute" : "Unmute";
+  $("mic").setAttribute("aria-pressed", String(!on));
+  sendState();
+});
+$("cam").addEventListener("click", () => {
+  if (!local.getVideoTracks().length) return callError("You joined without a camera.");
+  const on = !camOn();
+  local.getVideoTracks().forEach(t => (t.enabled = on));
+  $("cam").textContent = on ? "Camera off" : "Camera on";
+  $("cam").setAttribute("aria-pressed", String(!on));
+  sendState();
+});
+$("invite").addEventListener("click", async () => {
+  const link = location.origin + location.pathname + "?room=" + encodeURIComponent($("roomName").textContent.replace("Room ", ""));
+  try { await navigator.clipboard.writeText(link); $("invite").textContent = "Copied!"; }
+  catch { prompt("Copy this link and send it to your friend:", link); }
+  setTimeout(() => ($("invite").textContent = "Copy invite link"), 1500);
+});
+$("leave").addEventListener("click", () => {
+  if (ws?.readyState === 1) ws.send(JSON.stringify({ type: "leave" }));
+  stopEverything();
+  $("call").hidden = true; $("lobby").hidden = false;
+});
+
+function stopEverything() {
+  inCall = false;
+  closeConnection();
+  ws?.close(); ws = null;
+  local?.getTracks().forEach(t => t.stop()); local = null;
+  $("local").srcObject = null;
+  callError("");
+  $("mic").textContent = "Mute"; $("mic").setAttribute("aria-pressed", "false");
+  $("cam").textContent = "Camera off"; $("cam").setAttribute("aria-pressed", "false");
+}
+}
+</script>
+</body>
+</html>

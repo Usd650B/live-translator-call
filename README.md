@@ -19,8 +19,8 @@ The illustrated explainer is in [`docs/explainer.html`](docs/explainer.html). Do
 |---|---|---|
 | 1 | [Text translator](level1-text-translator/): type French or Chinese, get the other language back | ✅ Done |
 | 2 | [Talking translator](level2-talking-translator/): speak into the mic, hear it in another language, live (`gpt-realtime-translate`) | ✅ Done |
-| 3 | A normal video call between two browsers (LiveKit, Daily or Agora) | Next |
-| 4 | The translator robot joins the call | |
+| 3 | [Video call](level3-video-call/): two people, one room code, video straight between browsers (no AI, no account) | ✅ Done |
+| 4 | The translator robot joins the call | Next |
 | 5 | Make it lovely: subtitles, language picker, voices | |
 
 ## Start with Level 1
@@ -44,6 +44,8 @@ npm start
 Open http://localhost:3000. The [Level 1 README](level1-text-translator/README.md) has the full steps and fixes for common errors.
 
 Level 2 works the same way: `cd level2-talking-translator`, then `npm install`, make the `.env` file, and `npm start`. See the [Level 2 README](level2-talking-translator/README.md).
+
+Level 3 needs no OpenAI key: `cd level3-video-call`, then `npm install` and `npm start`. See the [Level 3 README](level3-video-call/README.md).
 
 ## Keep your key secret
 

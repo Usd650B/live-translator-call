@@ -76,4 +76,4 @@ Open **http://localhost:3000**, allow the microphone, press **Start** and say so
 
 ## Next: Level 3
 
-A normal video call between two browsers, with no AI yet. Then in Level 4, the robot joins the call: Marie's voice gets one translator into Chinese for Wei, and Wei's voice gets one into French for Marie.
+A normal video call between two browsers, with no AI yet: see [`../level3-video-call`](../level3-video-call/). Then in Level 4, the robot joins the call: Marie's voice gets one translator into Chinese for Wei, and Wei's voice gets one into French for Marie.

@@ -1,0 +1,16 @@
+{
+  "name": "level3-video-call",
+  "version": "1.0.0",
+  "description": "Level 3: a two-person video call with our own tiny signalling server (no AI yet)",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs"
+  },
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}
